@@ -5,8 +5,7 @@
  * Configure your API endpoint and key in the .env file.
  */
 
-const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT
-const API_KEY = import.meta.env.VITE_API_KEY
+const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT || 'http://localhost:3001/api/chat'
 const MODEL_NAME = import.meta.env.VITE_MODEL_NAME || 'gpt-3.5-turbo'
 
 /**
@@ -16,11 +15,6 @@ const MODEL_NAME = import.meta.env.VITE_MODEL_NAME || 'gpt-3.5-turbo'
  * @returns {Promise<string>} - The AI's response
  */
 export const sendMessage = async (userMessage, conversationHistory = []) => {
-  // If API is not configured, return a mock response
-  if (!API_ENDPOINT || !API_KEY) {
-    return getMockResponse(userMessage)
-  }
-
   try {
     // Format conversation history for API
     const messages = formatConversationHistory(conversationHistory)
@@ -33,14 +27,11 @@ export const sendMessage = async (userMessage, conversationHistory = []) => {
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${API_KEY}`
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         model: MODEL_NAME,
-        messages: messages,
-        temperature: 0.7,
-        max_tokens: 500
+        messages: messages
       })
     })
 
