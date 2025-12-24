@@ -12,7 +12,7 @@ const ChatInput = ({ onSendMessage, disabled }) => {
     }
   }
 
-  const handleKeyPress = (e) => {
+  const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSubmit(e)
@@ -27,7 +27,7 @@ const ChatInput = ({ onSendMessage, disabled }) => {
           placeholder="Type your message here..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyPress={handleKeyPress}
+          onKeyDown={handleKeyDown}
           disabled={disabled}
           rows="1"
         />

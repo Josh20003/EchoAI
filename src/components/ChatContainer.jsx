@@ -39,7 +39,7 @@ const ChatContainer = () => {
     setIsTyping(true)
 
     try {
-      // Call API service (currently returns mock response)
+      // Call API service with previous messages only (not including the current user message)
       const aiResponse = await sendMessage(userMessage, messages)
       
       // Add AI response to chat
