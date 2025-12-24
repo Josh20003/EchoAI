@@ -179,10 +179,5 @@ This project is licensed under the MIT License.
 - Powered by [Vite](https://vitejs.dev/)
 - Styled with inspiration from [ReactBits](https://reactbits.dev/)
 
-## 📧 Contact
 
-For questions or feedback, please open an issue on GitHub.
 
----
-
-Made with ❤️ by the EchoAI team
