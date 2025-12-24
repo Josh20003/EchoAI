@@ -1,22 +1,30 @@
-import React from 'react'
-import '../styles/ChatMessage.css'
+import { motion } from "framer-motion";
+import "../styles/ChatMessage.css";
 
 const ChatMessage = ({ message, isUser, timestamp }) => {
+  const formattedTime = timestamp
+    ? new Date(timestamp).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
+
   return (
-    <div className={`message-wrapper ${isUser ? 'user-message' : 'ai-message'}`}>
+    <motion.div
+      className={`message-wrapper ${isUser ? "user-message" : "ai-message"}`}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+    >
       <div className="message-bubble">
         <div className="message-content">{message}</div>
-        {timestamp && (
-          <div className="message-timestamp">
-            {new Date(timestamp).toLocaleTimeString([], { 
-              hour: '2-digit', 
-              minute: '2-digit' 
-            })}
-          </div>
+
+        {formattedTime && (
+          <div className="message-timestamp">{formattedTime}</div>
         )}
       </div>
-    </div>
-  )
-}
+    </motion.div>
+  );
+};
 
-export default ChatMessage
+export default ChatMessage;

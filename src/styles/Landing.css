@@ -1,0 +1,173 @@
+:root {
+  --veil-purple: rgba(109, 62, 218, 0.55);
+  --veil-blue: rgba(148, 160, 178, 0.45);
+  --veil-dark: #070b18;
+}
+
+.landing {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--veil-dark);
+  color: var(--text-primary);
+}
+
+/* Dark Veil Background (layered, blurred gradients) */
+.landing::before {
+  content: "";
+  position: absolute;
+  inset: -10% -10% -10% -10%;
+  background:
+    radial-gradient(60rem 35rem at 20% 25%, var(--veil-purple), transparent 60%),
+    radial-gradient(40rem 28rem at 80% 20%, var(--veil-blue), transparent 55%),
+    radial-gradient(65rem 40rem at 50% 80%, rgba(184, 99, 241, 0.5), transparent 65%);
+  filter: blur(60px) saturate(120%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Soft vignette */
+.landing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120rem 60rem at 50% 80%, rgba(0,0,0,0.55), transparent 65%);
+  pointer-events: none;
+}
+
+/* Glassy nav bar */
+.landing-nav {
+  position: relative;
+  margin: 1rem auto;
+  padding: 0.75rem 1rem;
+  width: min(92%, 980px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(8px);
+}
+
+.brand { display: flex; align-items: center; gap: .5rem; }
+.brand .logo { font-size: 1.2rem; }
+.brand .name { font-weight: 600; color: var(--text-primary); }
+
+.nav-links { display: flex; gap: 1rem; }
+.nav-links a {
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+/* Hero */
+.landing-hero {
+  position: relative;
+  width: min(92%, 980px);
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  z-index: 1;
+}
+
+
+
+.landing-hero .hero-title {
+  font-size: clamp(4rem, 12vw, 8rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0 0 2rem 0;
+}
+
+.landing-hero .hero-title .echo-gradient {
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.landing-hero .hero-title .ai-white {
+  color: #ffffff;
+}
+
+.landing-hero .hero-tagline {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 3rem 0;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  max-width: 600px;
+}
+
+.cta {
+  margin-top: 1.75rem;
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.cta .primary {
+  padding: 1rem 2rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  color: white;
+  border: none;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.cta .primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cta .primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px rgba(59, 130, 246, 0.4);
+}
+
+.cta .primary:hover::before {
+  opacity: 1;
+}
+
+.cta .secondary {
+  padding: 1rem 2rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  transition: all 0.3s ease;
+  display: inline-block;
+  cursor: pointer;
+  opacity: 0.9;
+}
+
+.cta .secondary:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+/* Ensure chat container looks elevated when shown later */
+.chat-elevated {
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+}

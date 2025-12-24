@@ -1,16 +1,16 @@
-import React from 'react'
-import '../styles/TypingIndicator.css'
+import { motion } from "framer-motion";
+import "../styles/TypingIndicator.css";
 
-const TypingIndicator = () => {
+export default function TypingIndicator() {
   return (
-    <div className="typing-indicator-wrapper">
-      <div className="typing-indicator">
-        <span className="dot"></span>
-        <span className="dot"></span>
-        <span className="dot"></span>
-      </div>
-    </div>
-  )
+    <motion.div
+      className="typing-indicator"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+    >
+      <span />
+      <span />
+      <span />
+    </motion.div>
+  );
 }
-
-export default TypingIndicator

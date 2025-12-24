@@ -1,6 +1,6 @@
 .message-wrapper {
   display: flex;
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: 0;
   animation: slideIn 0.3s ease-out;
 }
 
@@ -24,35 +24,38 @@
 }
 
 .message-bubble {
-  max-width: 70%;
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-radius: var(--radius-lg);
+  max-width: 65%;
+  padding: 1rem 1.25rem;
+  border-radius: 1.25rem;
   word-wrap: break-word;
-  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
 }
 
 .user-message .message-bubble {
-  background-color: var(--user-message-bg);
+  background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
   color: white;
-  border-bottom-right-radius: var(--radius-sm);
+  border-bottom-right-radius: 0.5rem;
 }
 
 .ai-message .message-bubble {
-  background-color: var(--ai-message-bg);
-  color: var(--text-primary);
-  border-bottom-left-radius: var(--radius-sm);
+  background: rgba(51, 59, 80, 0.8);
+  color: #e2e8f0;
+  border-bottom-left-radius: 0.5rem;
 }
 
 .message-content {
   font-size: 0.9375rem;
   line-height: 1.5;
   white-space: pre-wrap;
+  letter-spacing: 0.01em;
 }
 
 .message-timestamp {
-  font-size: 0.75rem;
-  margin-top: var(--spacing-xs);
-  opacity: 0.7;
+  font-size: 0.6875rem;
+  margin-top: 0.5rem;
+  opacity: 0.6;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .user-message .message-timestamp {
@@ -66,7 +69,7 @@
 @media (max-width: 768px) {
   .message-bubble {
     max-width: 85%;
-    padding: var(--spacing-sm) var(--spacing-md);
+    padding: 0.875rem 1rem;
   }
 
   .message-content {
