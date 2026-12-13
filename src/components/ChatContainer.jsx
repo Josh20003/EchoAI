@@ -5,15 +5,8 @@ import TypingIndicator from './TypingIndicator'
 import { sendMessage } from '../services/api'
 import '../styles/ChatContainer.css'
 
-const ChatContainer = () => {
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      message: "Hello! I'm EchoAI, your personal AI assistant. How can I help you today?",
-      isUser: false,
-      timestamp: Date.now()
-    }
-  ])
+const ChatContainer = ({ onTitle }) => {
+  const [messages, setMessages] = useState([])
   const [isTyping, setIsTyping] = useState(false)
   const messagesEndRef = useRef(null)
 
@@ -26,6 +19,8 @@ const ChatContainer = () => {
   }, [messages, isTyping])
 
   const handleSendMessage = async (userMessage) => {
+    if (isTyping) return
+    if (!messages.length) onTitle?.(userMessage.slice(0, 42))
     // Add user message to chat
     const newUserMessage = {
       id: Date.now(),
@@ -51,11 +46,11 @@ const ChatContainer = () => {
       }
       setMessages(prev => [...prev, newAiMessage])
     } catch (error) {
-      console.error('Error sending message:', error)
       // Add error message to chat
       const errorMessage = {
         id: Date.now() + 1,
-        message: "Sorry, I'm having trouble connecting right now. Please try again later.",
+        message: error.message || 'Unable to send your message. Please try again.',
+        isError: true,
         isUser: false,
         timestamp: Date.now()
       }
@@ -67,7 +62,9 @@ const ChatContainer = () => {
 
   return (
     <div className="chat-container">
-      <div className="messages-container">
+      <div className="chat-toolbar"><span>✧ &nbsp; Your thinking space</span><span className="chat-toolbar-note">EchoAI assistant</span></div>
+      <div className="messages-container" role="log" aria-label="Conversation" aria-live="polite">
+        {!messages.length && <section className="chat-welcome"><div className="welcome-symbol" aria-hidden="true">✧</div><p className="eyebrow">A FRESH START</p><h2>What’s on your mind?</h2><p>Big ideas, small questions, and everything in between.</p><div className="prompt-grid">{[['Explore an idea', 'Help me brainstorm an idea for a personal project.'], ['Learn something new', 'Explain a fascinating concept in simple terms.'], ['Make a plan', 'Help me create a realistic plan for a productive week.']].map(([title, prompt]) => <button key={title} disabled={isTyping} onClick={() => handleSendMessage(prompt)}><span>{title} <b aria-hidden="true">↗</b></span><small>{prompt}</small></button>)}</div></section>}
         {messages.map((msg) => (
           <ChatMessage
             key={msg.id}

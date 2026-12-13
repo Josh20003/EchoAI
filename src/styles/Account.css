@@ -1,0 +1,94 @@
+.session-loading { min-height: 100dvh; display: grid; place-items: center; background: #0b101a; color: #bdc8db; font-size: 14px; }
+.account-page { min-height: 100dvh; display: flex; flex-direction: column; isolation: isolate; color: #f7f9ff; background: #080c15; }
+.account-page .workspace-background { z-index: -2; }
+.account-page::before { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 22%, #88afff1c, transparent 50%), radial-gradient(ellipse at 50% 40%, transparent 32%, #04071066); }
+.account-header { display: flex; align-items: center; justify-content: space-between; padding: 25px clamp(20px,3vw,58px); }
+.account-back { display: inline-flex; align-items: center; gap: 8px; color: #c1cada; font-size: 13px; padding: 10px 0; }
+.account-back:hover { color: white; }
+.account-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 6px 18px clamp(30px,8vh,100px); }
+.account-glass { width: min(100%, 414px); min-width: 0; padding: 23px 37px 31px; text-align: center; animation: page-in .28s ease-out; }
+.account-orb { width: 96px; height: 96px; margin: 0 auto 6px; background: radial-gradient(circle, #82adff22, transparent 70%); }
+.account-orb:not(:has([data-rendered="true"])) { background: url('/crystal-ball-logo.png') center / 62px no-repeat; }
+.account-glass h1 { font-size: 29px; font-weight: 630; letter-spacing: -.045em; line-height: 1.2; }
+.account-glass p, .account-glass footer { color: #b9c2d1; font-size: 13px; margin-top: 8px; }
+.account-glass form { display: grid; grid-template-columns: minmax(0, 1fr); text-align: left; gap: 18px; margin: 28px 0 22px; }
+.account-glass label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 7px; }
+.account-input { display: flex; gap: 11px; align-items: center; background: #ffffff06; height: 48px; border: 1px solid #ffffff29; border-radius: 13px; padding-left: 14px; color: #b5c2d6; box-shadow: inset 0 1px #ffffff0a; transition: border-color .18s, box-shadow .18s; }
+.account-input:focus-within { border-color: #ffffff82; box-shadow: 0 0 0 3px #ffffff0e; }
+.account-input input { flex: 1; min-width: 0; height: 100%; border: none; background: transparent; color: white; font-size: 14px; padding-right: 10px; color-scheme: dark; }
+.account-input input:focus-visible { outline: none; }
+.account-input input::placeholder { color: #99a6b9; }
+.account-input button { display: grid; place-items: center; background: transparent; border-radius: 10px; height: 40px; min-width: 40px; margin-right: 3px; }
+.account-input button:hover { color: #fff; }
+.account-glass small { display: block; font-size: 11px; margin-top: 7px; color: #b6c3d8; }
+.account-submit, .sidebar-auth a { display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 13px; font-size: 14px; font-weight: 600; background: linear-gradient(140deg,#ffffff32,#ffffff0c),#ffffff0b; border: 1px solid #ffffff36; box-shadow: inset 0 1px #ffffff4d, 0 4px 14px #0002; height: 48px; color: #fff; transition: background-color .18s; }
+.account-submit { margin-top: 5px; }
+.account-submit:hover, .sidebar-auth a:hover { background-color: #ffffff20; }
+.account-glass footer a { color: white; margin-left: 3px; font-weight: 600; }
+.account-glass footer a:hover { text-decoration: underline; }
+.account-error { font-size: 13px; color: #ffbec5; }
+.account-error button { color: white; text-decoration: underline; background: none; }
+.sidebar-auth { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.sidebar-auth a { min-height: 40px; height: auto; border-radius: 11px; font-size: 13px; }
+.sidebar-auth a:last-child { background: #ffffff04; box-shadow: inset 0 1px #ffffff08; border-color: #ffffff24; color: #dbe2ee; font-weight: 500; }
+.sidebar-auth a:last-child:hover { background: #ffffff10; color: white; }
+.mobile-auth { margin-left: auto; font-size: 13px; font-weight: 500; padding: 6px 13px; background: #ffffff0c; border: 1px solid #ffffff26; border-radius: 10px; }
+.profile-link strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media(max-height: 810px) {
+  .account-header { padding-block: 14px; }
+  .account-main { padding-block: 4px 22px; }
+  .account-glass form { margin-block: 20px 16px; gap: 14px; }
+  .account-orb { height: 78px; width: 78px; }
+}
+@media(max-width: 700px) {
+  .sidebar-auth a { min-height: 44px; }
+}
+@media(max-width: 520px) {
+  .account-header { padding: 16px 20px; }
+  .account-glass { padding: 16px 23px 26px; }
+  .account-glass h1 { font-size: 26px; }
+  .account-input input { font-size: 16px; }
+  .account-glass form { margin-top: 23px; gap: 15px; }
+}
+@media(prefers-reduced-motion: reduce) { .account-page * { transition: none; animation: none; } }
+
+.folder-indicator { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 8px; background: #ffffff0c; padding: 5px 8px 5px 12px; border-radius: 16px; border: 1px solid #ffffff22; margin: 0 0 8px; font-size: 11px; color: #dce3ed; }
+.folder-indicator span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.folder-indicator button { padding: 3px; background: transparent; }
+.device-result .result-description { overflow-wrap: anywhere; }
+.attachment-actions {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 10px;
+  padding: 13px 16px;
+  color: #f5f7fc;
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffffff0e, #ffffff04);
+  box-shadow: inset 0 1px #ffffff12;
+}
+.attachment-question, .attachment-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.attachment-question { font-size: 13px; }
+.attachment-question span { margin-left: auto; font-size: 11px; color: #c1cbd9; }
+.attachment-choices button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  border: 1px solid #ffffff2e;
+  border-radius: 999px;
+  background: #ffffff0c;
+  padding: 6px 12px;
+  color: #f4f7fc;
+  font-size: 12px;
+  transition: background .16s, border-color .16s;
+}
+.attachment-choices button:last-child { background: transparent; border-color: transparent; color: #c2cbd9; }
+.attachment-choices button:hover:not(:disabled), .attachment-choices button:focus-visible { background: #ffffff1c; border-color: #ffffff55; }
+.attachment-actions small { font-size: 11px; color: #b6bfd0; line-height: 1.45; }
+@media (max-width: 600px) {
+  .attachment-actions { padding: 10px 12px; gap: 7px; max-height: 34dvh; overflow-y: auto; }
+  .attachment-question span { margin-left: 22px; }
+  .attachment-choices button { padding: 7px 10px; font-size: 11px; }
+}
+@media(max-width: 480px) { .composer-shortcuts .folder-label { display: none; } }

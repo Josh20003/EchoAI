@@ -1,183 +1,59 @@
-# EchoAI 🤖
+# EchoAI
 
-A personal AI chatbot web app built with React, featuring an interactive chat interface and modern UI design.
+Sometimes I remember what I wrote in a document but have no idea what I called it. That's the problem I built EchoAI to solve.
 
-![React](https://img.shields.io/badge/React-18.2.0-blue?logo=react)
-![Vite](https://img.shields.io/badge/Vite-5.0.0-646CFF?logo=vite)
-![License](https://img.shields.io/badge/license-MIT-green)
+You can ask something like "Find the PDF about faculty workload" and EchoAI will check filenames and the text it can read inside your documents. You can also drop a file into chat, ask for a conversion, and preview the result before downloading it.
 
-## ✨ Features
+## Running it locally
 
-- 🎨 Modern, responsive chat UI with message bubbles
-- ⚡ Fast and lightweight using Vite + React
-- 💬 Real-time typing indicators
-- 🎯 Clean component-based architecture
-- 🔌 Modular API service layer for easy OpenAI integration
-- 🌙 Dark theme with ReactBits-compatible styling
-- 📱 Mobile-responsive design
-- ⌨️ Keyboard shortcuts (Enter to send)
+You'll need Node.js 22.13 or newer and npm.
 
-## 🏗️ Project Structure
-
-```
-EchoAI/
-├── public/                 # Static assets
-├── src/
-│   ├── components/         # React components
-│   │   ├── ChatContainer.jsx    # Main chat logic container
-│   │   ├── ChatMessage.jsx      # Message bubble component
-│   │   ├── ChatInput.jsx        # Input field and send button
-│   │   └── TypingIndicator.jsx  # Typing animation
-│   ├── services/           # API and service layers
-│   │   └── api.js          # OpenAI-compatible API service
-│   ├── styles/             # CSS modules
-│   │   ├── index.css       # Global styles and variables
-│   │   ├── App.css         # App component styles
-│   │   ├── ChatContainer.css
-│   │   ├── ChatMessage.css
-│   │   ├── ChatInput.css
-│   │   └── TypingIndicator.css
-│   ├── App.jsx             # Root component
-│   └── main.jsx            # Application entry point
-├── index.html              # HTML template
-├── vite.config.js          # Vite configuration
-├── package.json            # Dependencies and scripts
-├── .env.example            # Environment variables template
-└── README.md               # This file
+```sh
+git clone https://github.com/Josh20003/EchoAI.git
+cd EchoAI
+npm ci --legacy-peer-deps
 ```
 
-## 🚀 Getting Started
+On Windows, double-click **Start EchoAI.cmd** and leave the two minimized windows open. You can also start the API and website yourself in separate terminals.
 
-### Prerequisites
-
-- **Node.js** (v16 or higher)
-- **npm** or **yarn**
-- **VSCode** (recommended)
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Josh20003/EchoAI.git
-   cd EchoAI
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables (optional):**
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` and add your API credentials:
-   ```env
-   VITE_API_ENDPOINT=https://api.openai.com/v1/chat/completions
-   VITE_API_KEY=your-api-key-here
-   VITE_MODEL_NAME=gpt-3.5-turbo
-   ```
-
-4. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open your browser:**
-   Navigate to `http://localhost:3000`
-
-## 🛠️ VSCode Setup
-
-### Recommended Extensions
-
-Install these VSCode extensions for the best development experience:
-
-1. **ES7+ React/Redux/React-Native snippets** - `dsznajder.es7-react-js-snippets`
-2. **Prettier - Code formatter** - `esbenp.prettier-vscode`
-3. **ESLint** - `dbaeumer.vscode-eslint`
-4. **Auto Rename Tag** - `formulahendry.auto-rename-tag`
-5. **Path Intellisense** - `christian-kohler.path-intellisense`
-
-### VSCode Settings
-
-Create or update `.vscode/settings.json`:
-
-```json
-{
-  "editor.formatOnSave": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": true
-  },
-  "files.eol": "\n",
-  "javascript.updateImportsOnFileMove.enabled": "always"
-}
+```sh
+npm run server
 ```
 
-## 📝 Available Scripts
+```sh
+npm run dev -- --host 127.0.0.1
+```
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build locally
+Open [EchoAI](http://127.0.0.1:3000/chat). If the browser says the connection was refused, check that the website is running on port 3000 and the [API](http://127.0.0.1:3001/health) is running on port 3001.
 
-## 🔌 API Integration
+## What you can do
 
-### Using Mock Responses (Default)
+- **Convert a file without signing up.** Attach a PDF and try "Convert this to Word". You can switch formats by saying "Excel instead". Download the result before refreshing the page.
+- **Keep your files together.** Sign in to save files, mark favorites, organize categories, and pin conversations. Attaching a file in chat gives you a choice of what to do with it.
+- **Search a folder on your PC.** Sign in and choose **Folder** in the chat bar. The browser searches that folder locally for the current session. Choose **Save to My Files** if you want to upload a copy.
 
-By default, the app runs with mock responses. No API configuration is needed to test the UI.
+## Optional setup
 
-### Integrating with OpenAI or Compatible APIs
+File search and PDF exports to Word, Excel, and PowerPoint work without an API key. To enable other features, copy `.env.example` to `.env` if you don't have one yet. Restart the API after editing it.
 
-1. **Copy the environment template:**
-   ```bash
-   cp .env.example .env
-   ```
+| Feature | What you'll need |
+| --- | --- |
+| General AI chat | An OpenRouter key in `AI_API_KEY`, or another OpenAI-compatible provider |
+| Office or image to PDF, PDF to JPG, and Office to Office | An iLovePDF project with `ILOVEPDF_PUBLIC_KEY` and `ILOVEPDF_SECRET_KEY`. These conversions send the file to iLovePDF. |
+| Cloud file storage | A private Cloudflare R2 bucket. See the [storage guide](docs/STORAGE.md). |
 
-2. **Add your API credentials to `.env`:**
-   ```env
-   VITE_API_ENDPOINT=https://api.openai.com/v1/chat/completions
-   VITE_API_KEY=sk-your-api-key-here
-   VITE_MODEL_NAME=gpt-3.5-turbo
-   ```
+By default, SQLite keeps account and file information in `.echoai/echoai.sqlite`. Saved files go in `.echoai/files/`. Keep both `.echoai/` and `.env` private.
 
-3. **Restart the development server:**
-   ```bash
-   npm run dev
-   ```
+See the [conversion guide](docs/FILE_CONVERSIONS.md) for supported formats and the limits of scanned PDFs.
 
-### Supported API Providers
+## Development
 
-The API service supports any OpenAI-compatible endpoint:
-- OpenAI
-- Azure OpenAI
-- OpenRouter
-- Local LLMs (like LM Studio, Ollama with OpenAI compatibility)
+The frontend uses React and Vite with components adapted from [React Bits](https://reactbits.dev/). The API uses Express and SQLite.
 
-## 🎨 Styling
+- `npm test` runs the server and search tests.
+- `npm run test:ui` builds the site and runs Playwright tests in Microsoft Edge with temporary accounts.
+- `npm run build` builds the frontend in `dist/`.
 
-The app uses a modern dark theme with CSS custom properties (variables) for easy customization. All colors and spacing can be adjusted in `src/styles/index.css`.
+## License
 
-### Color Palette
-
-- **Primary**: #3b82f6 (Blue)
-- **Secondary**: #8b5cf6 (Purple)
-- **Background**: #0f172a (Dark blue)
-- **Surface**: #1e293b (Lighter dark blue)
-- **Text**: #f1f5f9 (Light gray)
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## 🙏 Acknowledgments
-
-- Built with [React](https://react.dev/)
-- Powered by [Vite](https://vitejs.dev/)
-- Styled with inspiration from [ReactBits](https://reactbits.dev/)
-
-
-
+MIT

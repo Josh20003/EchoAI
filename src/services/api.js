@@ -1,88 +1,32 @@
-/**
- * API Service for OpenAI-compatible endpoints
- * 
- * This service provides a modular layer for integrating with OpenAI-compatible APIs.
- * Configure your API endpoint and key in the .env file.
- */
-
-const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT || 'http://localhost:3001/api/chat'
-const MODEL_NAME = import.meta.env.VITE_MODEL_NAME || 'gpt-3.5-turbo'
-
-/**
- * Sends a message to the AI API and returns the response
- * @param {string} userMessage - The user's message
- * @param {Array} conversationHistory - Previous messages for context
- * @returns {Promise<string>} - The AI's response
- */
+import { checkSession } from './account.js'
+// The browser calls only our backend. Credentials and model selection stay server-side.
 export const sendMessage = async (userMessage, conversationHistory = []) => {
+  const messages = conversationHistory
+    .filter(message => message.message && !message.isError && !message.deviceOnly)
+    .slice(-39)
+    .map(message => ({ role: message.isUser ? 'user' : 'assistant', content: message.message }));
+  messages.push({ role: 'user', content: userMessage });
+
+  let response;
   try {
-    // Format conversation history for API
-    const messages = formatConversationHistory(conversationHistory)
-    messages.push({
-      role: 'user',
-      content: userMessage
-    })
-
-    // Make API request
-    const response = await fetch(API_ENDPOINT, {
+    response = await fetch('/api/chat', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: MODEL_NAME,
-        messages: messages
-      })
-    })
-
-    if (!response.ok) {
-      throw new Error(`API request failed: ${response.statusText}`)
-    }
-
-    const data = await response.json()
-    return data.choices[0].message.content
-  } catch (error) {
-    console.error('Error calling API:', error)
-    throw error
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages }),
+    });
+  } catch {
+    throw new Error('Unable to reach EchoAI. Check that the backend is running.');
   }
-}
+  const data = await response.json().catch(() => null);
+  checkSession(response.status)
+  if (!response.ok) {
+    throw new Error(data?.error || 'EchoAI could not complete the request. Please try again.');
+  }
+  const content = data?.choices?.[0]?.message?.content;
+  if (typeof content !== 'string' || !content.trim()) {
+    throw new Error('EchoAI received an empty answer. Please try again.');
+  }
+  return content;
+};
 
-/**
- * Formats conversation history for API consumption
- * @param {Array} messages - Array of message objects
- * @returns {Array} - Formatted messages for API
- */
-const formatConversationHistory = (messages) => {
-  return messages
-    .filter(msg => msg.message) // Filter out invalid messages
-    .map(msg => ({
-      role: msg.isUser ? 'user' : 'assistant',
-      content: msg.message
-    }))
-}
-
-/**
- * Returns a mock response when API is not configured
- * @param {string} userMessage - The user's message
- * @returns {Promise<string>} - A mock AI response
- */
-const getMockResponse = async (userMessage) => {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 1000))
-
-  const mockResponses = [
-    "That's an interesting question! To provide you with accurate assistance, please configure the API settings in your .env file.",
-    "I understand what you're asking. However, I need to be connected to an AI service to give you a proper response. Please add your API credentials.",
-    "Great question! Once you've set up the API configuration, I'll be able to provide more detailed and helpful responses.",
-    "I'm currently running in demo mode. To unlock my full potential, please configure the OpenAI-compatible API in your environment settings.",
-    "Thanks for your message! For real AI-powered responses, make sure to set up your API endpoint and key in the .env file."
-  ]
-
-  // Simple response selection based on message length
-  const index = userMessage.length % mockResponses.length
-  return mockResponses[index]
-}
-
-export default {
-  sendMessage
-}
+export default { sendMessage };

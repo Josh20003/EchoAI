@@ -18,6 +18,8 @@ uniform float uNoise;
 uniform float uScan;
 uniform float uScanFreq;
 uniform float uWarp;
+uniform float uSaturation;
+uniform float uBrightness;
 #define iTime uTime
 #define iResolution uResolution
 
@@ -70,6 +72,7 @@ void main(){
     float scanline_val=sin(gl_FragCoord.y*uScanFreq)*0.5+0.5;
     col.rgb*=1.-(scanline_val*scanline_val)*uScan;
     col.rgb+=(rand(gl_FragCoord.xy+uTime)-0.5)*uNoise;
+    col.rgb=mix(vec3(dot(col.rgb,vec3(0.2126,0.7152,0.0722))),col.rgb,uSaturation)*uBrightness;
     gl_FragColor=vec4(clamp(col.rgb,0.0,1.0),1.0);
 }
 `;
@@ -81,17 +84,24 @@ export default function DarkVeil({
   speed = 0.5,
   scanlineFrequency = 0,
   warpAmount = 0,
-  resolutionScale = 1
+  resolutionScale = 1,
+  maxFps = 30,
+  maxPixels = 500000,
+  saturation = 1,
+  brightness = 1
 }) {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
     const parent = canvas.parentElement;
 
-    const renderer = new Renderer({
-      dpr: Math.min(window.devicePixelRatio, 2),
-      canvas
-    });
+    let renderer;
+    try {
+      renderer = new Renderer({ dpr: 1, canvas, antialias: false, depth: false });
+    } catch {
+      canvas.dataset.rendered = 'unavailable';
+      return; // The workspace's static gradients remain visible without WebGL.
+    }
 
     const gl = renderer.gl;
     const geometry = new Triangle(gl);
@@ -106,42 +116,62 @@ export default function DarkVeil({
         uNoise: { value: noiseIntensity },
         uScan: { value: scanlineIntensity },
         uScanFreq: { value: scanlineFrequency },
-        uWarp: { value: warpAmount }
+        uWarp: { value: warpAmount },
+        uSaturation: { value: saturation },
+        uBrightness: { value: brightness }
       }
     });
 
     const mesh = new Mesh(gl, { geometry, program });
 
+    let previousWidth = 0, previousHeight = 0;
     const resize = () => {
       const w = parent.clientWidth,
         h = parent.clientHeight;
-      renderer.setSize(w * resolutionScale, h * resolutionScale);
-      program.uniforms.uResolution.value.set(w, h);
+      const dpr = Math.max(.01, Math.min(Math.min(window.devicePixelRatio || 1, 1.5) * resolutionScale, Math.sqrt(maxPixels / Math.max(1, w * h))));
+      if (w === previousWidth && h === previousHeight && dpr === renderer.dpr) return;
+      previousWidth = w; previousHeight = h; renderer.dpr = dpr;
+      renderer.setSize(w, h);
+      program.uniforms.uResolution.value.set(gl.drawingBufferWidth, gl.drawingBufferHeight);
     };
 
     window.addEventListener('resize', resize);
+    const observer = new ResizeObserver(resize);
+    observer.observe(parent);
     resize();
 
     const start = performance.now();
     let frame = 0;
+    let lastDraw = 0;
+    const interval = 1000 / Math.max(1, maxFps);
 
-    const loop = () => {
-      program.uniforms.uTime.value = ((performance.now() - start) / 1000) * speed;
-      program.uniforms.uHueShift.value = hueShift;
-      program.uniforms.uNoise.value = noiseIntensity;
-      program.uniforms.uScan.value = scanlineIntensity;
-      program.uniforms.uScanFreq.value = scanlineFrequency;
-      program.uniforms.uWarp.value = warpAmount;
-      renderer.render({ scene: mesh });
+    const loop = (now = performance.now()) => {
+      if (document.hidden) { frame = 0; return; }
+      if (!lastDraw || now - lastDraw >= interval - .5) {
+        lastDraw = now;
+        program.uniforms.uTime.value = ((now - start) / 1000) * speed;
+        renderer.render({ scene: mesh });
+        if (canvas.dataset.rendered !== 'true') canvas.dataset.rendered = 'true';
+      }
       frame = requestAnimationFrame(loop);
     };
+
+    const visibility = () => {
+      if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
+      else if (!frame) loop();
+    };
+    document.addEventListener('visibilitychange', visibility);
 
     loop();
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', visibility);
+      observer.disconnect();
+      geometry.remove();
+      program.remove();
     };
-  }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale]);
+  }, [hueShift, noiseIntensity, scanlineIntensity, speed, scanlineFrequency, warpAmount, resolutionScale, maxFps, maxPixels, saturation, brightness]);
   return <canvas ref={ref} className="darkveil-canvas" />;
 }
